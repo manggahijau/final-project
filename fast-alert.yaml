@@ -1,0 +1,20 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+ name: fast-crash-alert
+ namespace: monitoring
+ labels:
+   release: monitoring 
+spec:
+ groups:
+ - name: fast-testing.rules
+   rules:
+   - alert: FastCrashLoop
+     
+     expr: kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff"} > 0
+     for: 1m  
+     labels:
+       severity: critical
+     annotations:
+       summary: "Pod Crash (Jalur Cepat)"
+       description: "Pod {{ $labels.pod }} rusak. Dideteksi cepat dalam 1 menit."
